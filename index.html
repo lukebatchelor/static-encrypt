@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secret Vault</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #f4f5f7;
+      --card:         #ffffff;
+      --border:       #dde1e7;
+      --text:         #1a1a2e;
+      --muted:        #6b7280;
+      --accent:       #6c63ff;
+      --accent-dark:  #5a52d5;
+      --danger:       #e53e3e;
+      --success:      #22a06b;
+      --radius:       14px;
+      --shadow:       0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100dvh;
+    }
+
+    /* ── Hero ──────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(150deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      text-align: center;
+      padding: 3rem 1.25rem 2.5rem;
+    }
+
+    .hero-lock {
+      font-size: 5.5rem;
+      line-height: 1;
+      display: block;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 0 24px rgba(108,99,255,.65));
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      color: rgba(255,255,255,.6);
+      font-size: 0.95rem;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ────────────────────────────────────────── */
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ── Tabs ──────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      margin-bottom: 1.25rem;
+      gap: 3px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 0.55rem 0.5rem;
+      border: none;
+      border-radius: 7px;
+      background: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all .18s;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(108,99,255,.3);
+    }
+
+    /* ── Form ──────────────────────────────────────────── */
+    .field { margin-bottom: 1rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+
+    .pw-wrap { position: relative; }
+
+    .pw-wrap input { padding-right: 2.8rem; }
+
+    .pw-toggle {
+      position: absolute;
+      right: .7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.05rem;
+      line-height: 1;
+      color: var(--muted);
+      padding: 0.2rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: .72rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color .18s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 108px;
+    }
+
+    /* ── File drop ─────────────────────────────────────── */
+    .drop-zone {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .18s, background .18s;
+      background: var(--bg);
+      margin-bottom: 1rem;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.over { border-color: var(--accent); background: rgba(108,99,255,.04); }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-icon  { font-size: 2rem; display: block; margin-bottom: .4rem; pointer-events: none; }
+    .drop-hint  { font-size: .88rem; color: var(--muted); pointer-events: none; }
+    .drop-fname { font-size: .88rem; font-weight: 700; color: var(--accent); margin-top: .3rem; pointer-events: none; }
+
+    /* ── Buttons ───────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      width: 100%;
+      padding: .8rem 1.5rem;
+      border: none;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .18s, opacity .18s;
+    }
+
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:not(:disabled):hover { background: var(--accent-dark); }
+
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--border); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { filter: brightness(1.08); }
+
+    .btn-row { display: flex; gap: .5rem; }
+    .btn-row .btn { width: auto; flex: 1; font-size: .88rem; padding: .65rem .75rem; }
+
+    /* ── Output ────────────────────────────────────────── */
+    .output { display: none; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1.5px solid var(--border); }
+    .output.show { display: block; }
+
+    .mono-box {
+      background: #13111f;
+      color: #a8ff78;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: .78rem;
+      padding: .9rem 1rem;
+      border-radius: 9px;
+      word-break: break-all;
+      max-height: 130px;
+      overflow-y: auto;
+      margin-bottom: .75rem;
+      user-select: all;
+    }
+
+    .url-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: .7rem 1rem;
+      font-size: .8rem;
+      word-break: break-all;
+      color: var(--accent);
+      max-height: 80px;
+      overflow-y: auto;
+      margin-bottom: .75rem;
+      user-select: all;
+    }
+
+    .plain-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: .9rem 1rem;
+      font-size: .95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: .75rem;
+      user-select: all;
+    }
+
+    /* ── Messages ──────────────────────────────────────── */
+    .msg { display: none; padding: .7rem 1rem; border-radius: 9px; font-size: .88rem; margin-top: .75rem; }
+    .msg.show   { display: block; }
+    .msg.error  { background: #fff0f0; color: var(--danger);  border: 1px solid #fca5a5; }
+    .msg.ok     { background: #f0fdf4; color: var(--success); border: 1px solid #86efac; }
+    .msg.info   { background: #f0eeff; color: var(--accent);  border: 1px solid #c4b5fd; }
+
+    /* ── Spinner ───────────────────────────────────────── */
+    .spinner {
+      width: 17px; height: 17px;
+      border: 2.5px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .55s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 0 1rem 2rem;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* ── Screen tabs (Encrypt / Decrypt) ──────────────── */
+    .screen-tabs {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .screen-tabs-inner {
+      display: flex;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .screen-tab {
+      padding: .55rem 1.6rem;
+      border: none;
+      border-radius: 50px;
+      background: none;
+      color: rgba(255,255,255,.65);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: inherit;
+    }
+
+    .screen-tab.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+
+    .screen { display: none; }
+    .screen.show { display: block; }
+
+    /* ── Desktop ───────────────────────────────────────── */
+    @media (min-width: 600px) {
+      .hero { padding: 4.5rem 2rem 3.5rem; }
+      .hero-lock { font-size: 7rem; }
+      .hero h1   { font-size: 2.6rem; }
+      .container { padding: 2rem 1rem 3rem; }
+      .card      { padding: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="hero-lock">🔐</span>
+  <h1>Secret Vault</h1>
+  <p>AES-256 encryption, right in your browser. Your password never leaves this page.</p>
+  <div class="screen-tabs">
+    <div class="screen-tabs-inner">
+      <button class="screen-tab active" onclick="switchScreen('enc',this)">🔒 Encrypt</button>
+      <button class="screen-tab"        onclick="switchScreen('dec',this)">🔓 Decrypt</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ══ ENCRYPT ══════════════════════════════════════════ -->
+  <div class="screen show" id="enc-screen">
+  <div class="card">
+    <h2 class="card-title">🔒 Encrypt</h2>
+
+    <div class="field">
+      <label for="enc-pw">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="enc-pw" placeholder="Choose a strong password" autocomplete="new-password">
+        <button class="pw-toggle" type="button" onclick="togglePw('enc-pw',this)" aria-label="Show password">👁</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="enc-tabs">
+      <button class="tab active" onclick="switchTab('enc','text',this)">Text</button>
+      <button class="tab"        onclick="switchTab('enc','file',this)">File</button>
+    </div>
+
+    <div id="enc-text-panel">
+      <div class="field">
+        <label for="enc-text-in">Secret text</label>
+        <textarea id="enc-text-in" placeholder="Type or paste the secret you want to encrypt…"></textarea>
+      </div>
+    </div>
+
+    <div id="enc-file-panel" style="display:none">
+      <div class="field">
+        <label>File</label>
+        <div class="drop-zone" id="enc-drop">
+          <input type="file" id="enc-file-in" onchange="onFileSelect('enc',this)">
+          <span class="drop-icon">📁</span>
+          <span class="drop-hint">Tap to choose, or drag a file here</span>
+          <div class="drop-fname" id="enc-fname"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="enc-btn" onclick="doEncrypt()">
+      <span id="enc-btn-label">Encrypt</span>
+    </button>
+
+    <!-- text output -->
+    <div class="output" id="enc-text-out">
+      <div class="field" style="margin-bottom:.6rem">
+        <label>Encrypted string</label>
+        <div class="mono-box" id="enc-str"></div>
+      </div>
+      <div class="field" style="margin-bottom:.75rem">
+        <label>Shareable URL <small style="text-transform:none;font-weight:400">(secret is in the hash — never sent to a server)</small></label>
+        <div class="url-box" id="enc-url"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="copyEl('enc-str')">Copy string</button>
+        <button class="btn btn-ghost" onclick="copyEl('enc-url')">Copy URL</button>
+      </div>
+    </div>
+
+    <!-- file output -->
+    <div class="output" id="enc-file-out">
+      <button class="btn btn-success" id="enc-dl-btn">⬇ Download encrypted file</button>
+    </div>
+
+    <div class="msg" id="enc-msg"></div>
+  </div>
+  </div><!-- /enc-screen -->
+
+  <!-- ══ DECRYPT ══════════════════════════════════════════ -->
+  <div class="screen" id="dec-screen">
+  <div class="card">
+    <h2 class="card-title">🔓 Decrypt</h2>
+
+    <div class="field">
+      <label for="dec-pw">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="dec-pw" placeholder="Enter the decryption password" autocomplete="current-password">
+        <button class="pw-toggle" type="button" onclick="togglePw('dec-pw',this)" aria-label="Show password">👁</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="dec-tabs">
+      <button class="tab active" onclick="switchTab('dec','text',this)">Text</button>
+      <button class="tab"        onclick="switchTab('dec','file',this)">File</button>
+    </div>
+
+    <div id="dec-text-panel">
+      <div class="field">
+        <label for="dec-text-in">Encrypted string</label>
+        <textarea id="dec-text-in" placeholder="Paste the encrypted string here…"></textarea>
+      </div>
+    </div>
+
+    <div id="dec-file-panel" style="display:none">
+      <div class="field">
+        <label>Encrypted file</label>
+        <div class="drop-zone" id="dec-drop">
+          <input type="file" id="dec-file-in" onchange="onFileSelect('dec',this)">
+          <span class="drop-icon">📁</span>
+          <span class="drop-hint">Tap to choose, or drag a file here</span>
+          <div class="drop-fname" id="dec-fname"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="dec-btn" onclick="doDecrypt()">
+      <span id="dec-btn-label">Decrypt</span>
+    </button>
+
+    <!-- text output -->
+    <div class="output" id="dec-text-out">
+      <div class="field" style="margin-bottom:.75rem">
+        <label>Decrypted text</label>
+        <div class="plain-box" id="dec-str"></div>
+      </div>
+      <button class="btn btn-ghost" onclick="copyEl('dec-str')">Copy text</button>
+    </div>
+
+    <!-- file output -->
+    <div class="output" id="dec-file-out">
+      <button class="btn btn-success" id="dec-dl-btn">⬇ Download decrypted file</button>
+    </div>
+
+    <div class="msg" id="dec-msg"></div>
+  </div>
+  </div><!-- /dec-screen -->
+
+</main>
+
+<footer>
+  All encryption &amp; decryption runs entirely in your browser. Nothing is ever uploaded.
+</footer>
+
+<script>
+// ── Crypto core ──────────────────────────────────────────────────────────────
+
+async function deriveKey(password, salt) {
+  const raw = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 200_000, hash: 'SHA-256' },
+    raw,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+// Returns Uint8Array: salt(16) | iv(12) | ciphertext
+async function encrypt(password, plainBytes) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const key  = await deriveKey(password, salt);
+  const ct   = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainBytes);
+  const out  = new Uint8Array(16 + 12 + ct.byteLength);
+  out.set(salt, 0); out.set(iv, 16); out.set(new Uint8Array(ct), 28);
+  return out;
+}
+
+// Accepts Uint8Array: salt(16) | iv(12) | ciphertext
+async function decrypt(password, encBytes) {
+  const key = await deriveKey(password, encBytes.slice(0, 16));
+  const pt  = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: encBytes.slice(16, 28) },
+    key,
+    encBytes.slice(28)
+  );
+  return new Uint8Array(pt);
+}
+
+// ── Base64url ────────────────────────────────────────────────────────────────
+
+function toB64u(bytes) {
+  let s = '';
+  const N = 8192;
+  for (let i = 0; i < bytes.length; i += N)
+    s += String.fromCharCode(...bytes.subarray(i, i + N));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+}
+
+function fromB64u(str) {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64.length % 4 ? '='.repeat(4 - b64.length % 4) : '';
+  return Uint8Array.from(atob(b64 + pad), c => c.charCodeAt(0));
+}
+
+// ── File helpers ─────────────────────────────────────────────────────────────
+
+function readFile(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload  = () => res(new Uint8Array(r.result));
+    r.onerror = rej;
+    r.readAsArrayBuffer(file);
+  });
+}
+
+function triggerDownload(bytes, name) {
+  const a = Object.assign(document.createElement('a'), {
+    href:     URL.createObjectURL(new Blob([bytes])),
+    download: name,
+  });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+}
+
+// ── UI helpers ───────────────────────────────────────────────────────────────
+
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  const show = el.type === 'password';
+  el.type    = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+function msg(prefix, text, type) {
+  const el = document.getElementById(prefix + '-msg');
+  el.textContent = text;
+  el.className = 'msg show ' + type;
+}
+
+function clearMsg(prefix) {
+  const el = document.getElementById(prefix + '-msg');
+  el.className = 'msg';
+}
+
+function setLoading(prefix, yes) {
+  const btn = document.getElementById(prefix + '-btn');
+  const lbl = document.getElementById(prefix + '-btn-label');
+  btn.disabled = yes;
+  lbl.innerHTML = yes ? '<span class="spinner"></span>' : (prefix === 'enc' ? 'Encrypt' : 'Decrypt');
+}
+
+function copyEl(id) {
+  const el  = document.getElementById(id);
+  const txt = el.textContent.trim();
+  navigator.clipboard.writeText(txt).then(() => {
+    const prev = el.style.outline;
+    el.style.outline = '2px solid var(--success)';
+    setTimeout(() => el.style.outline = prev, 1200);
+  });
+}
+
+// ── Screen switching (Encrypt / Decrypt) ─────────────────────────────────────
+
+function switchScreen(name, btn) {
+  document.getElementById('enc-screen').classList.toggle('show', name === 'enc');
+  document.getElementById('dec-screen').classList.toggle('show', name === 'dec');
+  document.querySelectorAll('.screen-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    // called programmatically — find the right button by position
+    const tabs = document.querySelectorAll('.screen-tab');
+    tabs[name === 'enc' ? 0 : 1].classList.add('active');
+  }
+}
+
+// ── Tab switching ────────────────────────────────────────────────────────────
+
+const state = { enc: 'text', dec: 'text' };
+
+function switchTab(prefix, mode, btn) {
+  state[prefix] = mode;
+  document.getElementById(prefix + '-tabs')
+    .querySelectorAll('.tab')
+    .forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(prefix + '-text-panel').style.display = mode === 'text' ? '' : 'none';
+  document.getElementById(prefix + '-file-panel').style.display = mode === 'file' ? '' : 'none';
+  document.getElementById(prefix + '-text-out').classList.remove('show');
+  document.getElementById(prefix + '-file-out').classList.remove('show');
+  clearMsg(prefix);
+}
+
+// ── File selection ───────────────────────────────────────────────────────────
+
+const files = { enc: null, dec: null };
+
+function onFileSelect(prefix, input) {
+  files[prefix] = input.files[0] || null;
+  document.getElementById(prefix + '-fname').textContent = files[prefix]?.name ?? '';
+  document.getElementById(prefix + '-file-out').classList.remove('show');
+}
+
+// Drag-over styling
+['enc-drop', 'dec-drop'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('dragover',  e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', ()  => el.classList.remove('over'));
+  el.addEventListener('drop',      e  => {
+    e.preventDefault();
+    el.classList.remove('over');
+    const prefix = id.startsWith('enc') ? 'enc' : 'dec';
+    const file   = e.dataTransfer.files[0];
+    if (!file) return;
+    files[prefix] = file;
+    document.getElementById(prefix + '-fname').textContent = file.name;
+    document.getElementById(prefix + '-file-out').classList.remove('show');
+  });
+});
+
+// ── Encrypt ──────────────────────────────────────────────────────────────────
+
+async function doEncrypt() {
+  clearMsg('enc');
+  const pw = document.getElementById('enc-pw').value;
+  if (!pw) { msg('enc', 'Please enter a password.', 'error'); return; }
+
+  setLoading('enc', true);
+  try {
+    if (state.enc === 'text') {
+      const plain = document.getElementById('enc-text-in').value;
+      if (!plain) { msg('enc', 'Please enter some text to encrypt.', 'error'); return; }
+
+      const enc = await encrypt(pw, new TextEncoder().encode(plain));
+      const b64 = toB64u(enc);
+      const url = `${location.origin}${location.pathname}#s=${b64}`;
+
+      document.getElementById('enc-str').textContent = b64;
+      document.getElementById('enc-url').textContent = url;
+      document.getElementById('enc-text-out').classList.add('show');
+
+    } else {
+      if (!files.enc) { msg('enc', 'Please select a file to encrypt.', 'error'); return; }
+
+      const plain   = await readFile(files.enc);
+      const enc     = await encrypt(pw, plain);
+      const outName = files.enc.name + '.enc';
+
+      document.getElementById('enc-dl-btn').onclick = () => triggerDownload(enc, outName);
+      document.getElementById('enc-dl-btn').textContent = `⬇ Download ${outName}`;
+      document.getElementById('enc-file-out').classList.add('show');
+    }
+  } catch (e) {
+    msg('enc', 'Encryption failed: ' + e.message, 'error');
+  } finally {
+    setLoading('enc', false);
+  }
+}
+
+// ── Decrypt ──────────────────────────────────────────────────────────────────
+
+async function doDecrypt() {
+  clearMsg('dec');
+  const pw = document.getElementById('dec-pw').value;
+  if (!pw) { msg('dec', 'Please enter a password.', 'error'); return; }
+
+  setLoading('dec', true);
+  try {
+    if (state.dec === 'text') {
+      const raw = document.getElementById('dec-text-in').value.trim();
+      if (!raw) { msg('dec', 'Please paste an encrypted string.', 'error'); return; }
+
+      const plain = await decrypt(pw, fromB64u(raw));
+      document.getElementById('dec-str').textContent = new TextDecoder().decode(plain);
+      document.getElementById('dec-text-out').classList.add('show');
+
+    } else {
+      if (!files.dec) { msg('dec', 'Please select an encrypted file.', 'error'); return; }
+
+      const enc     = await readFile(files.dec);
+      const plain   = await decrypt(pw, enc);
+      const n       = files.dec.name;
+      const outName = n.endsWith('.enc') ? n.slice(0, -4) : n + '.decrypted';
+
+      document.getElementById('dec-dl-btn').onclick = () => triggerDownload(plain, outName);
+      document.getElementById('dec-dl-btn').textContent = `⬇ Download ${outName}`;
+      document.getElementById('dec-file-out').classList.add('show');
+    }
+  } catch (e) {
+    const isWrongPw = e.name === 'OperationError';
+    msg('dec', isWrongPw ? 'Wrong password or corrupted data.' : 'Decryption failed: ' + e.message, 'error');
+  } finally {
+    setLoading('dec', false);
+  }
+}
+
+// ── URL prefill ──────────────────────────────────────────────────────────────
+
+(function prefillFromHash() {
+  const m = location.hash.match(/^#s=(.+)/);
+  if (!m) return;
+  document.getElementById('dec-text-in').value = m[1];
+  switchScreen('dec');
+  msg('dec', 'Encrypted text loaded from URL — enter your password and hit Decrypt.', 'info');
+})();
+</script>
+
+</body>
+</html>
